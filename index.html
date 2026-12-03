@@ -1,304 +1,1282 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Will you be my Valentine?</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ✨</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cormorant Garamond (элегантный курсив и антиква) + Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
 
-  <!-- Confetti library -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --glow-pink: rgba(244, 114, 182, 0.55);
+            --glow-gold: rgba(253, 224, 71, 0.35);
+            --glow-purple: rgba(168, 85, 247, 0.45);
+        }
 
-  <style>
-    :root {
-      --bg1: #ffd6e7;
-      --bg2: #ffeef6;
-      --card: #ffffffcc;
-      --yes: #ff3b7a;
-      --yesHover: #ff1f68;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
 
-    * { box-sizing: border-box; }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #05020a;
+            font-family: 'Montserrat', sans-serif;
+            color: #ffffff;
+            cursor: default;
+        }
 
-    body {
-      margin: 0;
-      min-height: 100svh;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
-      font-family: system-ui, sans-serif;
-      overflow: hidden;
-      padding: 16px;
-    }
+        /* Мягкое северное сияние / Mesh Gradient на фоне */
+        .aurora-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #0d061a 0%, #040108 100%);
+            transition: filter 2s ease, opacity 2s ease;
+        }
 
-    /* FULL-SCREEN CONFETTI CANVAS */
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 9999;
-    }
+        .aurora-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.32;
+            mix-blend-mode: screen;
+            transition: opacity 2.5s cubic-bezier(0.22, 1, 0.36, 1), transform 2.5s ease;
+            will-change: transform, opacity;
+        }
 
-    .card {
-      width: min(720px, 92vw);
-      padding: 26px 22px;
-      background: var(--card);
-      backdrop-filter: blur(10px);
-      border-radius: 22px;
-      text-align: center;
-      box-shadow: 0 18px 60px rgba(0,0,0,.15);
-    }
+        /* До клика сияние сдержанное, после клика расцветает */
+        body.awakened .aurora-blob {
+            opacity: 0.62;
+        }
 
-    .art {
-      width: min(260px, 80vw);
-      margin: 0 auto 10px;
-      display: block;
-      filter: drop-shadow(0 10px 14px rgba(0,0,0,.12));
-    }
+        .blob-1 {
+            width: 60vw;
+            height: 60vw;
+            max-width: 850px;
+            max-height: 850px;
+            background: radial-gradient(circle, rgba(190, 24, 93, 0.65) 0%, rgba(131, 24, 67, 0) 70%);
+            top: -18%;
+            left: -10%;
+            animation: floatAurora1 22s infinite alternate ease-in-out;
+        }
 
-    h1 {
-      font-size: clamp(26px, 4vw, 44px);
-      margin: 12px 0 18px;
-    }
+        .blob-2 {
+            width: 65vw;
+            height: 65vw;
+            max-width: 900px;
+            max-height: 900px;
+            background: radial-gradient(circle, rgba(109, 40, 217, 0.6) 0%, rgba(76, 29, 149, 0) 70%);
+            bottom: -22%;
+            right: -12%;
+            animation: floatAurora2 26s infinite alternate ease-in-out;
+        }
 
-    .button-zone {
-      position: relative;
-      width: min(520px, 92%);
-      height: 150px;
-      margin: 0 auto;
-      touch-action: none;
-    }
+        .blob-3 {
+            width: 45vw;
+            height: 45vw;
+            max-width: 650px;
+            max-height: 650px;
+            background: radial-gradient(circle, rgba(244, 114, 182, 0.45) 0%, rgba(251, 191, 36, 0.18) 45%, transparent 72%);
+            top: 28%;
+            left: 30%;
+            opacity: 0.18;
+            animation: floatAurora3 19s infinite alternate ease-in-out;
+        }
 
-    button {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      padding: 16px 24px;
-      font-size: 18px;
-      font-weight: 800;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0,0,0,.14);
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform .12s ease, background .12s ease;
-    }
+        body.awakened .blob-3 {
+            opacity: 0.52;
+        }
 
-    #yesBtn {
-      left: 18%;
-      background: var(--yes);
-      color: #fff;
-    }
-    #yesBtn:hover { background: var(--yesHover); }
+        @keyframes floatAurora1 {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            100% { transform: translate(8vw, 6vh) scale(1.15) rotate(12deg); }
+        }
 
-    #noBtn {
-      left: 62%;
-      background: #e5e7eb;
-      color: #111827;
-    }
+        @keyframes floatAurora2 {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            100% { transform: translate(-9vw, -7vh) scale(1.18) rotate(-15deg); }
+        }
 
-    .hint {
-      margin-top: 10px;
-      font-size: 13px;
-      opacity: .7;
-    }
+        @keyframes floatAurora3 {
+            0% { transform: translate(-4vw, 3vh) scale(0.92); }
+            100% { transform: translate(6vw, -5vh) scale(1.22); }
+        }
 
-    .result {
-      display: none;
-      margin-top: 18px;
-      animation: pop .35s ease;
-    }
+        /* Холст со звёздами, боке и частицами */
+        #magic-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
 
-    .result h2 {
-      font-size: clamp(30px, 4.5vw, 46px);
-      margin: 10px 0;
-    }
+        /* Деликатная виньетка для глубины кино-кадра */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: radial-gradient(circle at center, transparent 45%, rgba(3, 1, 7, 0.72) 100%);
+        }
 
-    .fireworks {
-      width: min(380px, 90vw);
-      margin: 0 auto;
-      display: block;
-    }
+        /* Центральная сцена с 3D перспективой */
+        .stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+            padding: 1.5rem;
+        }
 
-    @keyframes pop {
-      from { transform: scale(.96); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-  </style>
+        /* --- ЭКРАН 1: Интерактивное сердце --- */
+        #intro-trigger {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 20;
+            padding: 2.5rem;
+            border-radius: 9999px;
+        }
+
+        #intro-trigger.hidden-trigger {
+            opacity: 0;
+            transform: scale(1.5);
+            pointer-events: none;
+        }
+
+        .heart-halo {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 150px;
+            height: 150px;
+        }
+
+        /* Расходящиеся кольца вокруг сердца */
+        .pulse-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(244, 114, 182, 0.35);
+            animation: ringExpand 3.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        .pulse-ring:nth-child(2) {
+            animation-delay: 1.7s;
+        }
+
+        @keyframes ringExpand {
+            0% {
+                transform: scale(0.65);
+                opacity: 0.85;
+            }
+            100% {
+                transform: scale(1.9);
+                opacity: 0;
+            }
+        }
+
+        .glowing-heart-wrap {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: heartbeat 2.4s infinite ease-in-out;
+            filter: drop-shadow(0 0 25px rgba(244, 114, 182, 0.75))
+                    drop-shadow(0 0 55px rgba(192, 38, 211, 0.45));
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
+        }
+
+        #intro-trigger:hover .glowing-heart-wrap {
+            transform: scale(1.14);
+            filter: drop-shadow(0 0 35px rgba(249, 168, 212, 0.95))
+                    drop-shadow(0 0 75px rgba(236, 72, 153, 0.7));
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.11); }
+            28% { transform: scale(1.02); }
+            42% { transform: scale(1.15); }
+            70% { transform: scale(1); }
+        }
+
+        .click-hint {
+            margin-top: 1.75rem;
+            font-size: 0.85rem;
+            font-weight: 300;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: rgba(255, 241, 248, 0.78);
+            text-shadow: 0 0 16px rgba(244, 114, 182, 0.55);
+            animation: hintFade 3s infinite ease-in-out;
+            transition: color 0.3s ease, letter-spacing 0.4s ease;
+        }
+
+        #intro-trigger:hover .click-hint {
+            color: #ffffff;
+            letter-spacing: 0.33em;
+        }
+
+        @keyframes hintFade {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 1; }
+        }
+
+        /* --- ЭКРАН 2: Главная стеклянная карточка с признанием --- */
+        #love-card-wrapper {
+            position: relative;
+            z-index: 15;
+            opacity: 0;
+            pointer-events: none;
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
+            transition: opacity 1.4s ease;
+            max-width: 960px;
+            width: 100%;
+        }
+
+        #love-card-wrapper.visible-card {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .glass-card {
+            position: relative;
+            padding: clamp(2.5rem, 6vw, 5rem) clamp(1.75rem, 5vw, 4.5rem);
+            border-radius: 36px;
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.07) 0%,
+                rgba(255, 228, 242, 0.03) 45%,
+                rgba(168, 85, 247, 0.05) 100%
+            );
+            backdrop-filter: blur(22px) saturate(140%);
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow:
+                0 30px 80px -15px rgba(0, 0, 0, 0.65),
+                0 0 60px -10px rgba(236, 72, 153, 0.18),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25);
+            overflow: hidden;
+            text-align: center;
+            transform-style: preserve-3d;
+        }
+
+        /* Мягкий подвижный блик на стекле, реагирующий на курсор */
+        .glass-glare {
+            position: absolute;
+            inset: -50%;
+            pointer-events: none;
+            background: radial-gradient(
+                circle at var(--glare-x, 50%) var(--glare-y, 50%),
+                rgba(255, 240, 248, 0.14) 0%,
+                rgba(244, 114, 182, 0.05) 25%,
+                transparent 55%
+            );
+            transition: opacity 0.4s ease;
+        }
+
+        /* Тонкая верхняя золотисто-розовая грань */
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 15%;
+            right: 15%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.55), rgba(244, 114, 182, 0.8), transparent);
+        }
+
+        /* Декоративная мини-иконка созвездия/искры сверху */
+        .top-ornament {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateY(14px) translateZ(25px);
+            transition: opacity 1.2s ease 0.3s, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+        }
+
+        .visible-card .top-ornament {
+            opacity: 0.9;
+            transform: translateY(0) translateZ(25px);
+        }
+
+        .ornament-line {
+            width: 44px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(251, 207, 232, 0.65));
+        }
+        .ornament-line.right {
+            background: linear-gradient(90deg, rgba(251, 207, 232, 0.65), transparent);
+        }
+
+        /* Главная фраза */
+        .main-phrase {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 600;
+            font-style: italic;
+            font-size: clamp(2.5rem, 6.2vw, 5.4rem);
+            line-height: 1.14;
+            letter-spacing: 0.01em;
+            color: #fff9fc;
+            text-shadow:
+                0 0 28px rgba(244, 114, 182, 0.42),
+                0 0 60px rgba(192, 38, 211, 0.25),
+                0 4px 20px rgba(0, 0, 0, 0.45);
+            transform: translateZ(45px);
+            margin: 0 auto;
+        }
+
+        /* Анимация каждой буквы */
+        .char-reveal {
+            display: inline-block;
+            opacity: 0;
+            filter: blur(12px);
+            transform: translateY(22px) scale(0.94);
+            transition:
+                opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+                text-shadow 1.5s ease;
+            will-change: opacity, filter, transform;
+        }
+
+        .char-reveal.revealed {
+            opacity: 1;
+            filter: blur(0px);
+            transform: translateY(0) scale(1);
+        }
+
+        /* Акцентное тёплое сияние на словах "любви" */
+        .word-accent .char-reveal.revealed {
+            background: linear-gradient(135deg, #ffffff 15%, #fce7f3 50%, #fbcfe8 80%, #fde68a 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 22px rgba(244, 114, 182, 0.55));
+        }
+
+        .word-wrap {
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        /* Нежная подпись снизу */
+        .sub-caption {
+            margin-top: 2.1rem;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            font-size: clamp(0.78rem, 1.3vw, 0.95rem);
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: rgba(252, 231, 243, 0.68);
+            opacity: 0;
+            transform: translateY(16px) translateZ(30px);
+            transition: opacity 1.5s ease, transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .sub-caption.revealed {
+            opacity: 1;
+            transform: translateY(0) translateZ(30px);
+        }
+
+        /* Парящие стеклянные микро-сердечки вокруг карточки в 3D-пространстве */
+        .floating-deco {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 2s ease 1.2s;
+            filter: drop-shadow(0 0 14px rgba(244, 114, 182, 0.55));
+        }
+
+        .visible-card .floating-deco {
+            opacity: 0.85;
+        }
+
+        .deco-1 {
+            top: -22px;
+            right: 8%;
+            transform: translateZ(65px);
+            animation: gentleBob 5.5s infinite ease-in-out;
+        }
+
+        .deco-2 {
+            bottom: -18px;
+            left: 9%;
+            transform: translateZ(55px);
+            animation: gentleBob 6.8s infinite ease-in-out reverse;
+        }
+
+        .deco-3 {
+            top: 22%;
+            left: -18px;
+            transform: translateZ(40px);
+            animation: gentleBob 7.4s 1s infinite ease-in-out;
+        }
+
+        @keyframes gentleBob {
+            0%, 100% { transform: translateY(0px) rotate(-6deg) translateZ(55px); }
+            50% { transform: translateY(-14px) rotate(8deg) translateZ(55px); }
+        }
+
+        /* Едва заметная кнопка полноэкранного режима */
+        #fullscreen-btn {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 50;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: opacity 0.6s ease, background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+
+        #fullscreen-btn:hover {
+            background: rgba(244, 114, 182, 0.18);
+            border-color: rgba(244, 114, 182, 0.4);
+            color: rgba(255, 255, 255, 0.95);
+            transform: scale(1.06);
+        }
+
+        #fullscreen-btn.idle-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Скрытие курсора при полном бездействии после открытия открытки для максимального погружения */
+        body.cursor-idle {
+            cursor: none;
+        }
+    </style>
 </head>
-
 <body>
-  <canvas id="confettiCanvas"></canvas>
 
-  <main class="card">
-    <!-- ANIMAL WITH HEART -->
-    <svg class="art" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="fur" x1="0" x2="1">
-          <stop offset="0" stop-color="#f7c7a1"/>
-          <stop offset="1" stop-color="#f2a97b"/>
-        </linearGradient>
-        <linearGradient id="heart" x1="0" x2="1">
-          <stop offset="0" stop-color="#ff4d7d"/>
-          <stop offset="1" stop-color="#ff1f68"/>
-        </linearGradient>
-      </defs>
+    <!-- Атмосферное северное сияние -->
+    <div class="aurora-container" id="aurora">
+        <div class="aurora-blob blob-1"></div>
+        <div class="aurora-blob blob-2"></div>
+        <div class="aurora-blob blob-3"></div>
+    </div>
 
-      <path d="M250 50 C250 33 270 25 282 38
-               C294 25 314 33 314 50
-               C314 78 282 92 282 106
-               C282 92 250 78 250 50Z"
-            fill="url(#heart)"/>
+    <!-- Интерактивный Canvas: космос, мерцающие звёзды, боке, шлейф и салюты сердец -->
+    <canvas id="magic-canvas"></canvas>
 
-      <path d="M90 120 C90 70 140 40 190 60
-               C240 40 290 70 290 120
-               C290 180 240 210 190 210
-               C140 210 90 180 90 120Z"
-            fill="url(#fur)"/>
+    <!-- Кинематографичная виньетка -->
+    <div class="vignette"></div>
 
-      <path d="M110 92 L95 55 L140 78 Z" fill="#f2a97b"/>
-      <path d="M270 92 L285 55 L240 78 Z" fill="#f2a97b"/>
+    <!-- Центральная сцена -->
+    <main class="stage" id="stage">
 
-      <circle cx="160" cy="130" r="8"/>
-      <circle cx="220" cy="130" r="8"/>
+        <!-- ШАГ 1: Пульсирующее сердце до клика -->
+        <div id="intro-trigger" role="button" tabindex="0" aria-label="Открыть послание">
+            <div class="heart-halo">
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring"></div>
+                <div class="glowing-heart-wrap">
+                    <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible">
+                        <defs>
+                            <linearGradient id="heartCoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fff1f2" />
+                                <stop offset="35%" stop-color="#f472b6" />
+                                <stop offset="75%" stop-color="#db2777" />
+                                <stop offset="100%" stop-color="#9333ea" />
+                            </linearGradient>
+                            <linearGradient id="heartRim" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+                                <stop offset="100%" stop-color="#fbcfe8" stop-opacity="0.2" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Основная форма сердца -->
+                        <path d="M50 86 C50 86 12 60 12 34 C12 19.5 23.5 9 37 9 C44.8 9 48.8 13.5 50 16.5 C51.2 13.5 55.2 9 63 9 C76.5 9 88 19.5 88 34 C88 60 50 86 50 86 Z"
+                              fill="url(#heartCoreGrad)"
+                              stroke="url(#heartRim)"
+                              stroke-width="1.8" />
+                        <!-- Стеклянный блик сверху слева -->
+                        <path d="M24 26 C24 19 30 15 37 15 C39 15 41 15.5 42 16.5 C34 17.5 27 22 25 30 C24.3 29 24 27.5 24 26 Z"
+                              fill="rgba(255,255,255,0.55)" />
+                    </svg>
+                </div>
+            </div>
+            <span class="click-hint">Нажми сюда ✨</span>
+        </div>
 
-      <path d="M190 144 C186 144 182 148 182 152
-               C182 160 190 164 190 170
-               C190 164 198 160 198 152
-               C198 148 194 144 190 144Z"
-            fill="#ff7aa2"/>
-    </svg>
+        <!-- ШАГ 2: Парящая стеклянная карточка с главным признанием -->
+        <div id="love-card-wrapper">
+            <!-- Внешние парящие стеклянные микро-сердечки -->
+            <div class="floating-deco deco-1">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 21s-8.5-5.3-8.5-11.4C3.5 6.4 6 4 9 4c1.8 0 2.7 1 3 1.7.3-.7 1.2-1.7 3-1.7 3 0 5.5 2.4 5.5 5.6C20.5 15.7 12 21 12 21z"
+                          fill="rgba(244, 114, 182, 0.35)" stroke="rgba(255, 228, 242, 0.75)" stroke-width="1"/>
+                </svg>
+            </div>
+            <div class="floating-deco deco-2">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 21s-8.5-5.3-8.5-11.4C3.5 6.4 6 4 9 4c1.8 0 2.7 1 3 1.7.3-.7 1.2-1.7 3-1.7 3 0 5.5 2.4 5.5 5.6C20.5 15.7 12 21 12 21z"
+                          fill="rgba(253, 224, 71, 0.25)" stroke="rgba(254, 240, 138, 0.75)" stroke-width="1"/>
+                </svg>
+            </div>
+            <div class="floating-deco deco-3">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z"
+                          fill="rgba(255, 255, 255, 0.75)"/>
+                </svg>
+            </div>
 
-    <h1>Natali will you be my valentine?</h1>
+            <div class="glass-card" id="glass-card">
+                <div class="glass-glare" id="glass-glare"></div>
 
-    <section class="button-zone" id="zone">
-      <button id="yesBtn">Yes</button>
-      <button id="noBtn">No</button>
-    </section>
+                <!-- Верхний утончённый орнамент -->
+                <div class="top-ornament">
+                    <span class="ornament-line"></span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" class="text-pink-200">
+                        <path d="M12 2L13.8 10.2L22 12L13.8 13.8L12 22L10.2 13.8L2 12L10.2 10.2L12 2Z" fill="currentColor" opacity="0.9"/>
+                    </svg>
+                    <span class="ornament-line right"></span>
+                </div>
 
-    <!-- HINT -->
-    <div class="hint" id="hint">“No” seems a bit shy 😈</div>
+                <!-- Главная фраза (разбивается на буквы скриптом для кинематографичного появления) -->
+                <h1 class="main-phrase" id="main-phrase" aria-label="Я очень сильно люблю тебя"></h1>
 
-    <section class="result" id="result">
-      <h2>YAY! 🎉</h2>
-      <img
-        class="fireworks"
-        src="https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif"
-        alt="Fireworks"
-      />
-    </section>
-  </main>
+                <!-- Нежная деталь внизу -->
+                <p class="sub-caption" id="sub-caption">Ты — моя самая красивая вселенная</p>
+            </div>
+        </div>
 
-  <script>
-    const zone = document.getElementById("zone");
-    const yesBtn = document.getElementById("yesBtn");
-    const noBtn = document.getElementById("noBtn");
-    const result = document.getElementById("result");
-    const hint = document.getElementById("hint");
+    </main>
 
-    /* ---------- CONFETTI ---------- */
-    const confettiCanvas = document.getElementById("confettiCanvas");
+    <!-- Незаметная кнопка полного экрана для удобной подготовки сюрприза на ПК -->
+    <button id="fullscreen-btn" title="На весь экран" aria-label="Переключить полноэкранный режим">
+        <svg id="fs-icon-expand" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+        <svg id="fs-icon-compress" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+        </svg>
+    </button>
 
-    function resizeConfettiCanvas() {
-      const dpr = Math.max(1, window.devicePixelRatio || 1);
-      confettiCanvas.width = Math.floor(window.innerWidth * dpr);
-      confettiCanvas.height = Math.floor(window.innerHeight * dpr);
-      confettiCanvas.style.width = "100vw";
-      confettiCanvas.style.height = "100vh";
-    }
+    <script>
+        (function () {
+            'use strict';
 
-    resizeConfettiCanvas();
-    window.addEventListener("resize", resizeConfettiCanvas);
-    window.addEventListener("orientationchange", () => setTimeout(resizeConfettiCanvas, 150));
+            // DOM элементы
+            const canvas = document.getElementById('magic-canvas');
+            const ctx = canvas.getContext('2d');
+            const introTrigger = document.getElementById('intro-trigger');
+            const loveCardWrapper = document.getElementById('love-card-wrapper');
+            const glassCard = document.getElementById('glass-card');
+            const glassGlare = document.getElementById('glass-glare');
+            const mainPhraseEl = document.getElementById('main-phrase');
+            const subCaptionEl = document.getElementById('sub-caption');
+            const fullscreenBtn = document.getElementById('fullscreen-btn');
+            const fsExpandIcon = document.getElementById('fs-icon-expand');
+            const fsCompressIcon = document.getElementById('fs-icon-compress');
 
-    const confettiInstance = confetti.create(confettiCanvas, {
-      resize: false,
-      useWorker: true
-    });
+            // Размеры экрана и DPI
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    function fullScreenConfetti() {
-      const end = Date.now() + 1600;
+            // Состояние сцены
+            let isAwakened = false;
 
-      (function frame() {
-        confettiInstance({
-          particleCount: 12,
-          spread: 90,
-          startVelocity: 45,
-          ticks: 180,
-          origin: { x: Math.random(), y: Math.random() * 0.3 }
-        });
-        if (Date.now() < end) requestAnimationFrame(frame);
-      })();
+            // Координаты мыши и плавный интерполированный параллакс
+            const pointer = {
+                x: width / 2,
+                y: height / 2,
+                normX: 0, // от -1 до 1
+                normY: 0,
+                smoothX: 0,
+                smoothY: 0,
+                lastTrailX: width / 2,
+                lastTrailY: height / 2,
+                initialized: false
+            };
 
-      setTimeout(() => {
-        confettiInstance({
-          particleCount: 300,
-          spread: 140,
-          startVelocity: 60,
-          ticks: 220,
-          origin: { x: 0.5, y: 0.55 }
-        });
-      }, 300);
-    }
+            // Коллекции объектов на Canvas
+            let stars = [];
+            let bokehLights = [];
+            let ambientHearts = [];
+            let particles = []; // салюты, шлейф и взрыв центрального сердца
+            let shootingStars = [];
 
-    /* ---------- YES BUTTON GROWS ---------- */
-    let yesScale = 1;
-    function growYes() {
-      yesScale = Math.min(2.2, yesScale + 0.1);
-      yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
-    }
+            // Палитра романтичных оттенков (розовое золото, нежная сакура, тёплый янтарь, фиалковый)
+            const ROMANTIC_PALETTE = [
+                { r: 255, g: 241, b: 245 }, // Жемчужно-белый с розовинкой
+                { r: 249, g: 168, b: 212 }, // Нежно-розовый
+                { r: 244, g: 114, b: 182 }, // Насыщенный розовый
+                { r: 253, g: 224, b: 135 }, // Мягкое золото
+                { r: 216, g: 180, b: 254 }, // Лавандовый свет
+                { r: 251, g: 113, b: 133 }  // Тёплый кораллово-розовый
+            ];
 
-    /* ---------- NO BUTTON RUNS AWAY ---------- */
-    function clamp(n, min, max) {
-      return Math.max(min, Math.min(max, n));
-    }
+            function randomRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
 
-    function moveNo(px, py) {
-      const z = zone.getBoundingClientRect();
-      const b = noBtn.getBoundingClientRect();
+            function pickColor() {
+                return ROMANTIC_PALETTE[Math.floor(Math.random() * ROMANTIC_PALETTE.length)];
+            }
 
-      let dx = (b.left + b.width / 2) - px;
-      let dy = (b.top + b.height / 2) - py;
-      let mag = Math.hypot(dx, dy) || 1;
-      dx /= mag;
-      dy /= mag;
+            // Подготовка букв главной фразы «Я очень сильно люблю тебя»
+            function buildTypography() {
+                const lines = [
+                    [
+                        { text: 'Я', accent: false },
+                        { text: 'очень', accent: false },
+                        { text: 'сильно', accent: false }
+                    ],
+                    [
+                        { text: 'люблю', accent: true },
+                        { text: 'тебя', accent: true }
+                    ]
+                ];
 
-      let newLeft = (b.left - z.left) + dx * 150;
-      let newTop  = (b.top - z.top) + dy * 150;
+                mainPhraseEl.innerHTML = '';
+                const allCharSpans = [];
 
-      newLeft = clamp(newLeft, 0, z.width - b.width);
-      newTop  = clamp(newTop, 0, z.height - b.height);
+                lines.forEach((lineWords, lineIdx) => {
+                    const lineContainer = document.createElement('span');
+                    lineContainer.className = 'block';
+                    if (lineIdx > 0) {
+                        lineContainer.style.marginTop = '0.08em';
+                    }
 
-      noBtn.style.left = newLeft + "px";
-      noBtn.style.top = newTop + "px";
-      noBtn.style.transform = "none";
+                    lineWords.forEach((wordObj, wordIdx) => {
+                        const wordSpan = document.createElement('span');
+                        wordSpan.className = 'word-wrap' + (wordObj.accent ? ' word-accent' : '');
 
-      growYes();
-    }
+                        Array.from(wordObj.text).forEach((ch) => {
+                            const charSpan = document.createElement('span');
+                            charSpan.className = 'char-reveal';
+                            charSpan.textContent = ch;
+                            wordSpan.appendChild(charSpan);
+                            allCharSpans.push(charSpan);
+                        });
 
-    zone.addEventListener("pointermove", e => {
-      const b = noBtn.getBoundingClientRect();
-      const d = Math.hypot(
-        (b.left + b.width / 2) - e.clientX,
-        (b.top + b.height / 2) - e.clientY
-      );
-      if (d < 140) moveNo(e.clientX, e.clientY);
-    });
+                        lineContainer.appendChild(wordSpan);
 
-    noBtn.addEventListener("click", e => e.preventDefault());
+                        // Пробел между словами в строке
+                        if (wordIdx < lineWords.length - 1) {
+                            const space = document.createElement('span');
+                            space.innerHTML = '&nbsp;';
+                            lineContainer.appendChild(space);
+                        }
+                    });
 
-    /* ---------- YES CLICK ---------- */
-    yesBtn.addEventListener("click", () => {
-      zone.style.display = "none";
-      hint.style.display = "none";     // HIDE THE HINT
-      result.style.display = "block";
-      resizeConfettiCanvas();
-      fullScreenConfetti();
-    });
-  </script>
+                    mainPhraseEl.appendChild(lineContainer);
+                });
+
+                return allCharSpans;
+            }
+
+            const phraseChars = buildTypography();
+
+            // Настройка размеров Canvas
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                initBackgroundEntities();
+            }
+
+            // Создание звёзд (3 слоя глубины для 3D-параллакса), огней боке и парящих микро-сердечек
+            function initBackgroundEntities() {
+                const areaFactor = (width * height) / (1920 * 1080);
+                const starCount = Math.min(260, Math.max(110, Math.floor(210 * areaFactor)));
+
+                stars = [];
+                for (let i = 0; i < starCount; i++) {
+                    const depth = Math.random(); // 0 = далеко, 1 = близко
+                    const tint = Math.random() > 0.78 ? pickColor() : { r: 255, g: 250, b: 255 };
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: depth * 1.45 + 0.35,
+                        depth: depth,
+                        baseAlpha: randomRange(0.25, 0.9),
+                        twinkleSpeed: randomRange(0.008, 0.032),
+                        twinklePhase: Math.random() * Math.PI * 2,
+                        color: tint,
+                        isCrossStar: depth > 0.88 && Math.random() > 0.55
+                    });
+                }
+
+                // Мягкие боке-огни
+                const bokehCount = Math.min(24, Math.max(12, Math.floor(18 * areaFactor)));
+                bokehLights = [];
+                for (let i = 0; i < bokehCount; i++) {
+                    const c = pickColor();
+                    bokehLights.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: randomRange(28, 85),
+                        vx: randomRange(-0.14, 0.14),
+                        vy: randomRange(-0.22, -0.05),
+                        alpha: randomRange(0.025, 0.085),
+                        depth: randomRange(0.3, 1.1),
+                        color: c,
+                        pulsePhase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                // Парящие полупрозрачные микро-сердечки в атмосфере
+                const heartCount = Math.min(22, Math.max(10, Math.floor(16 * areaFactor)));
+                ambientHearts = [];
+                for (let i = 0; i < heartCount; i++) {
+                    ambientHearts.push(createAmbientHeart(true));
+                }
+            }
+
+            function createAmbientHeart(randomY) {
+                const c = pickColor();
+                return {
+                    x: Math.random() * width,
+                    y: randomY ? Math.random() * height : height + randomRange(20, 80),
+                    size: randomRange(5, 13),
+                    vy: randomRange(-0.45, -0.15),
+                    swayAmp: randomRange(0.25, 0.8),
+                    swaySpeed: randomRange(0.008, 0.02),
+                    swayPhase: Math.random() * Math.PI * 2,
+                    rotation: randomRange(-0.4, 0.4),
+                    rotSpeed: randomRange(-0.006, 0.006),
+                    alpha: randomRange(0.12, 0.42),
+                    depth: randomRange(0.4, 1.2),
+                    color: c
+                };
+            }
+
+            // Рисование аккуратного векторного сердечка на Canvas в (0, 0)
+            function drawHeartPath(context, size) {
+                const s = size;
+                context.beginPath();
+                context.moveTo(0, s * 0.32);
+                context.bezierCurveTo(0, s * 0.05, -s * 0.5, -s * 0.25, -s * 0.5, -s * 0.52);
+                context.bezierCurveTo(-s * 0.5, -s * 0.85, -s * 0.12, -s * 0.95, 0, -s * 0.62);
+                context.bezierCurveTo(s * 0.12, -s * 0.95, s * 0.5, -s * 0.85, s * 0.5, -s * 0.52);
+                context.bezierCurveTo(s * 0.5, -s * 0.25, 0, s * 0.05, 0, s * 0.32);
+                context.closePath();
+            }
+
+            // Создание большого взрыва центрального сердца при первом клике
+            function triggerGrandHeartExplosion(originX, originY) {
+                // 1. Вспышка света
+                particles.push({
+                    type: 'shockwave',
+                    x: originX,
+                    y: originY,
+                    radius: 10,
+                    maxRadius: Math.max(width, height) * 0.65,
+                    alpha: 0.65,
+                    color: { r: 249, g: 168, b: 212 }
+                });
+
+                // 2. Сотни сияющих частиц, искр и лепестков-сердечек
+                const total = 190;
+                for (let i = 0; i < total; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    // Часть частиц разлетается по контуру сердца, часть — сферическим салютом
+                    const speed = randomRange(1.8, 13.5);
+                    const c = pickColor();
+                    const randType = Math.random();
+                    let pType = 'spark';
+                    if (randType > 0.52) pType = 'heart';
+                    else if (randType > 0.32) pType = 'petal';
+
+                    particles.push({
+                        type: pType,
+                        x: originX + randomRange(-12, 12),
+                        y: originY + randomRange(-12, 12),
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - randomRange(0.4, 2.2),
+                        gravity: pType === 'spark' ? 0.035 : 0.055,
+                        friction: randomRange(0.962, 0.986),
+                        size: pType === 'heart' ? randomRange(7, 17) : randomRange(2.2, 6.5),
+                        alpha: 1,
+                        decay: randomRange(0.0055, 0.014),
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: randomRange(-0.08, 0.08),
+                        color: c,
+                        twinkle: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            // Салют при любом клике по экрану
+            function spawnClickBurst(x, y) {
+                // Мягкое световое кольцо в точке клика
+                particles.push({
+                    type: 'shockwave',
+                    x: x,
+                    y: y,
+                    radius: 4,
+                    maxRadius: 120,
+                    alpha: 0.42,
+                    color: pickColor()
+                });
+
+                const count = 38;
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + randomRange(-0.15, 0.15);
+                    const speed = randomRange(1.6, 7.6);
+                    const c = pickColor();
+                    const isHeart = Math.random() > 0.42;
+
+                    particles.push({
+                        type: isHeart ? 'heart' : 'spark',
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - randomRange(0.5, 1.8),
+                        gravity: 0.065,
+                        friction: 0.972,
+                        size: isHeart ? randomRange(6, 13) : randomRange(2, 4.5),
+                        alpha: 1,
+                        decay: randomRange(0.012, 0.024),
+                        rotation: randomRange(-0.6, 0.6),
+                        rotSpeed: randomRange(-0.07, 0.07),
+                        color: c,
+                        twinkle: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            // Нежный шлейф за курсором мыши
+            function spawnCursorTrail(x, y) {
+                const count = 2;
+                for (let i = 0; i < count; i++) {
+                    const isTinyHeart = Math.random() > 0.68;
+                    const c = pickColor();
+                    particles.push({
+                        type: isTinyHeart ? 'heart' : 'spark',
+                        x: x + randomRange(-5, 5),
+                        y: y + randomRange(-5, 5),
+                        vx: randomRange(-0.65, 0.65),
+                        vy: randomRange(-1.0, 0.35),
+                        gravity: -0.01, // лёгкая невесомость вверх
+                        friction: 0.97,
+                        size: isTinyHeart ? randomRange(4.5, 8.5) : randomRange(1.4, 3.2),
+                        alpha: randomRange(0.65, 0.95),
+                        decay: randomRange(0.018, 0.034),
+                        rotation: randomRange(-0.5, 0.5),
+                        rotSpeed: randomRange(-0.04, 0.04),
+                        color: c,
+                        twinkle: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            // Редкие падающие звёзды на заднем плане для романтики
+            function maybeSpawnShootingStar() {
+                if (shootingStars.length < 2 && Math.random() < (isAwakened ? 0.009 : 0.003)) {
+                    const startX = randomRange(width * 0.15, width * 0.95);
+                    const startY = randomRange(0, height * 0.38);
+                    const angle = randomRange(Math.PI * 0.68, Math.PI * 0.82);
+                    const speed = randomRange(9, 15);
+                    shootingStars.push({
+                        x: startX,
+                        y: startY,
+                        vx: Math.cos(angle) * speed,
+                        vy: -Math.sin(angle) * speed * -1,
+                        length: randomRange(90, 170),
+                        alpha: 1,
+                        decay: randomRange(0.014, 0.025)
+                    });
+                }
+            }
+
+            // Главный цикл отрисовки
+            function render() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Плавное сглаживание движения мыши (инерция параллакса)
+                pointer.smoothX += (pointer.normX - pointer.smoothX) * 0.06;
+                pointer.smoothY += (pointer.normY - pointer.smoothY) * 0.06;
+
+                // Обновление 3D наклона центральной карточки
+                if (isAwakened) {
+                    const tiltX = -pointer.smoothY * 9; // наклон вверх-вниз
+                    const tiltY = pointer.smoothX * 11; // наклон влево-вправо
+                    const shiftX = pointer.smoothX * 14;
+                    const shiftY = pointer.smoothY * 10;
+                    loveCardWrapper.style.transform =
+                        `translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+
+                    // Перемещение светового блика по стеклу
+                    const glareX = 50 + pointer.smoothX * 35;
+                    const glareY = 50 + pointer.smoothY * 35;
+                    glassGlare.style.setProperty('--glare-x', `${glareX}%`);
+                    glassGlare.style.setProperty('--glare-y', `${glareY}%`);
+                }
+
+                // 1. Мерцающие звёзды с 3D-параллаксом
+                for (let i = 0; i < stars.length; i++) {
+                    const st = stars[i];
+                    st.twinklePhase += st.twinkleSpeed;
+                    const twinkle = (Math.sin(st.twinklePhase) + 1) * 0.5;
+                    const alpha = st.baseAlpha * (0.35 + 0.65 * twinkle) * (isAwakened ? 1.15 : 0.85);
+
+                    const px = (st.x - pointer.smoothX * 28 * st.depth + width) % width;
+                    const py = (st.y - pointer.smoothY * 22 * st.depth + height) % height;
+
+                    ctx.fillStyle = `rgba(${st.color.r}, ${st.color.g}, ${st.color.b}, ${Math.min(1, alpha)})`;
+                    ctx.beginPath();
+                    ctx.arc(px, py, st.radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Изящные лучики у самых ярких звёзд
+                    if (st.isCrossStar && twinkle > 0.6) {
+                        const flareLen = st.radius * 4.5 * twinkle;
+                        ctx.strokeStyle = `rgba(${st.color.r}, ${st.color.g}, ${st.color.b}, ${alpha * 0.45})`;
+                        ctx.lineWidth = 0.7;
+                        ctx.beginPath();
+                        ctx.moveTo(px - flareLen, py);
+                        ctx.lineTo(px + flareLen, py);
+                        ctx.moveTo(px, py - flareLen);
+                        ctx.lineTo(px, py + flareLen);
+                        ctx.stroke();
+                    }
+                }
+
+                // 2. Падающие звёзды
+                maybeSpawnShootingStar();
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const ss = shootingStars[i];
+                    ss.x += ss.vx;
+                    ss.y += ss.vy;
+                    ss.alpha -= ss.decay;
+
+                    if (ss.alpha <= 0) {
+                        shootingStars.splice(i, 1);
+                        continue;
+                    }
+
+                    const speedMag = Math.hypot(ss.vx, ss.vy);
+                    const tailX = ss.x - (ss.vx / speedMag) * ss.length;
+                    const tailY = ss.y - (ss.vy / speedMag) * ss.length;
+
+                    const grad = ctx.createLinearGradient(ss.x, ss.y, tailX, tailY);
+                    grad.addColorStop(0, `rgba(255, 245, 250, ${ss.alpha})`);
+                    grad.addColorStop(0.3, `rgba(249, 168, 212, ${ss.alpha * 0.6})`);
+                    grad.addColorStop(1, 'rgba(249, 168, 212, 0)');
+
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 1.6;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(ss.x, ss.y);
+                    ctx.lineTo(tailX, tailY);
+                    ctx.stroke();
+                }
+
+                // 3. Мягкие парящие огни боке
+                const bokehBoost = isAwakened ? 1.45 : 0.7;
+                for (let i = 0; i < bokehLights.length; i++) {
+                    const b = bokehLights[i];
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    b.pulsePhase += 0.01;
+
+                    if (b.y < -b.radius * 2) b.y = height + b.radius * 2;
+                    if (b.x < -b.radius * 2) b.x = width + b.radius * 2;
+                    if (b.x > width + b.radius * 2) b.x = -b.radius * 2;
+
+                    const bx = b.x - pointer.smoothX * 42 * b.depth;
+                    const by = b.y - pointer.smoothY * 32 * b.depth;
+                    const currentAlpha = b.alpha * bokehBoost * (0.8 + 0.2 * Math.sin(b.pulsePhase));
+
+                    const grad = ctx.createRadialGradient(bx, by, 0, bx, by, b.radius);
+                    grad.addColorStop(0, `rgba(${b.color.r}, ${b.color.g}, ${b.color.b}, ${currentAlpha})`);
+                    grad.addColorStop(0.55, `rgba(${b.color.r}, ${b.color.g}, ${b.color.b}, ${currentAlpha * 0.4})`);
+                    grad.addColorStop(1, `rgba(${b.color.r}, ${b.color.g}, ${b.color.b}, 0)`);
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, b.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 4. Фоновые неоново-стеклянные микро-сердечки (после пробуждения становятся заметнее)
+                if (isAwakened) {
+                    for (let i = 0; i < ambientHearts.length; i++) {
+                        const ah = ambientHearts[i];
+                        ah.y += ah.vy;
+                        ah.swayPhase += ah.swaySpeed;
+                        ah.rotation += ah.rotSpeed;
+
+                        if (ah.y < -30) {
+                            ambientHearts[i] = createAmbientHeart(false);
+                            continue;
+                        }
+
+                        const hx = ah.x + Math.sin(ah.swayPhase) * 24 - pointer.smoothX * 36 * ah.depth;
+                        const hy = ah.y - pointer.smoothY * 26 * ah.depth;
+
+                        ctx.save();
+                        ctx.translate(hx, hy);
+                        ctx.rotate(ah.rotation);
+                        drawHeartPath(ctx, ah.size);
+                        ctx.fillStyle = `rgba(${ah.color.r}, ${ah.color.g}, ${ah.color.b}, ${ah.alpha * 0.55})`;
+                        ctx.fill();
+                        ctx.lineWidth = 0.8;
+                        ctx.strokeStyle = `rgba(255, 240, 248, ${ah.alpha * 0.85})`;
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+
+                // 5. Активные частицы (взрыв сердца, шлейф мыши, салюты кликов)
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+
+                    if (p.type === 'shockwave') {
+                        p.radius += (p.maxRadius - p.radius) * 0.085;
+                        p.alpha *= 0.92;
+                        if (p.alpha < 0.008) {
+                            particles.splice(i, 1);
+                            continue;
+                        }
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                        ctx.strokeStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${p.alpha})`;
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        continue;
+                    }
+
+                    // Физика частиц
+                    p.vx *= p.friction;
+                    p.vy *= p.friction;
+                    p.vy += p.gravity;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rotation += p.rotSpeed;
+                    p.twinkle += 0.14;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    const shimmer = 0.75 + 0.25 * Math.sin(p.twinkle);
+                    const finalAlpha = Math.max(0, p.alpha * shimmer);
+
+                    if (p.type === 'heart') {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rotation);
+                        drawHeartPath(ctx, p.size);
+                        ctx.fillStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${finalAlpha})`;
+                        ctx.shadowColor = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${finalAlpha})`;
+                        ctx.shadowBlur = 12;
+                        ctx.fill();
+                        ctx.restore();
+                    } else if (p.type === 'petal') {
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rotation);
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, p.size * 1.25, p.size * 0.62, 0, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${finalAlpha * 0.9})`;
+                        ctx.fill();
+                        ctx.restore();
+                    } else {
+                        // Светящаяся искра
+                        const r = p.size;
+                        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.4);
+                        g.addColorStop(0, `rgba(255, 255, 255, ${finalAlpha})`);
+                        g.addColorStop(0.4, `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${finalAlpha * 0.85})`);
+                        g.addColorStop(1, `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, 0)`);
+
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, r * 2.4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                ctx.restore();
+
+                requestAnimationFrame(render);
+            }
+
+            // Запуск главного сценария после нажатия на сердце
+            function awakenMagic(event) {
+                if (isAwakened) return;
+                isAwakened = true;
+
+                if (event) event.stopPropagation();
+
+                // Точка центра сердца
+                const rect = introTrigger.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+
+                // 1. Взрыв сердца сотнями частиц
+                triggerGrandHeartExplosion(centerX, centerY);
+
+                // 2. Плавное растворение кнопки-сердца и расцветание северного сияния
+                introTrigger.classList.add('hidden-trigger');
+                document.body.classList.add('awakened');
+
+                // 3. Появление стеклянной карточки и кинематографичная анимация букв
+                setTimeout(() => {
+                    loveCardWrapper.classList.add('visible-card');
+
+                    phraseChars.forEach((span, index) => {
+                        setTimeout(() => {
+                            span.classList.add('revealed');
+                        }, 240 + index * 58);
+                    });
+
+                    // Появление нижней подписи + лёгкий дополнительный звёздный всплеск
+                    const totalRevealTime = 240 + phraseChars.length * 58 + 350;
+                    setTimeout(() => {
+                        subCaptionEl.classList.add('revealed');
+                    }, totalRevealTime);
+                }, 420);
+            }
+
+            // Обработчики клика на стартовое сердце (мышь + клавиатура Enter/Space)
+            introTrigger.addEventListener('click', awakenMagic);
+            introTrigger.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    awakenMagic(e);
+                }
+            });
+
+            // Обработка движения мыши (шлейф + параллакс + автоскрытие кнопки Fullscreen)
+            let idleTimer = null;
+            function resetIdleState() {
+                fullscreenBtn.classList.remove('idle-hidden');
+                document.body.classList.remove('cursor-idle');
+                clearTimeout(idleTimer);
+                idleTimer = setTimeout(() => {
+                    fullscreenBtn.classList.add('idle-hidden');
+                    if (isAwakened) {
+                        document.body.classList.add('cursor-idle');
+                    }
+                }, 2800);
+            }
+
+            window.addEventListener('pointermove', (e) => {
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+                pointer.normX = (e.clientX / width - 0.5) * 2;
+                pointer.normY = (e.clientY / height - 0.5) * 2;
+
+                if (!pointer.initialized) {
+                    pointer.lastTrailX = e.clientX;
+                    pointer.lastTrailY = e.clientY;
+                    pointer.initialized = true;
+                }
+
+                const dist = Math.hypot(e.clientX - pointer.lastTrailX, e.clientY - pointer.lastTrailY);
+                if (dist > 7) {
+                    spawnCursorTrail(e.clientX, e.clientY);
+                    pointer.lastTrailX = e.clientX;
+                    pointer.lastTrailY = e.clientY;
+                }
+
+                resetIdleState();
+            });
+
+            // Салют из сердечек при любом клике по экрану
+            window.addEventListener('pointerdown', (e) => {
+                resetIdleState();
+                // Игнорируем клик по кнопке полноэкранного режима и самому стартовому сердцу
+                if (fullscreenBtn.contains(e.target) || (!isAwakened && introTrigger.contains(e.target))) {
+                    return;
+                }
+                spawnClickBurst(e.clientX, e.clientY);
+            });
+
+            // Полноэкранный режим (Fullscreen API)
+            function updateFullscreenIcons() {
+                const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+                fsExpandIcon.classList.toggle('hidden', isFs);
+                fsCompressIcon.classList.toggle('hidden', !isFs);
+            }
+
+            fullscreenBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const docEl = document.documentElement;
+                const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+                if (!isFs) {
+                    if (docEl.requestFullscreen) {
+                        docEl.requestFullscreen().catch(() => {});
+                    } else if (docEl.webkitRequestFullscreen) {
+                        docEl.webkitRequestFullscreen();
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => {});
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    }
+                }
+            });
+
+            document.addEventListener('fullscreenchange', updateFullscreenIcons);
+            document.addEventListener('webkitfullscreenchange', updateFullscreenIcons);
+            window.addEventListener('resize', resizeCanvas);
+
+            // Инициализация при загрузке окна
+            window.onload = function () {
+                resizeCanvas();
+                resetIdleState();
+                render();
+            };
+        })();
+    </script>
 </body>
 </html>
-
-
